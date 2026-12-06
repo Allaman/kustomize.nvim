@@ -40,48 +40,44 @@ With [Lazy.nvim](https://github.com/folke/lazy.nvim):
   "allaman/kustomize.nvim",
   dependencies = {
     -- (optional for better directory handling in "List resources")
-    "nvim-neo-tree/neo-tree.nvim"
+    "nvim-neo-tree/neo-tree.nvim",
     -- (optional for better directory handling in "List resources")
-    "A7Lavinraj/fyler.nvim"
+    "A7Lavinraj/fyler.nvim",
     -- (optional for snippets)
     "L3MON4D3/LuaSnip"
-  }
-  ft = "yaml",
+  },
   ---@type KustomizeConfig
   opts = {}
 }
 ```
 
-Run `:checkhealth kustomize` for a health check.
+The plugin loads itself lazily, so there is no need to configure lazy loading (e.g. `ft = "yaml"`) in your plugin manager. Calling `setup()` is optional and only required to change the default configuration.
+
+Set `vim.g.loaded_kustomize = true` before the plugin is loaded to disable it.
+
+Run `:checkhealth kustomize` for a health check. It also reports unknown options in your configuration.
 
 ## Default mappings
 
-| Mode | Mapping      | Action                 | Command                    |
-| ---- | ------------ | ---------------------- | -------------------------- |
-| n    | \<leader\>kb | Kustomize build        | `:KustomizeBuild`          |
-| n    | \<leader\>kk | List kinds             | `:KustomizeListKinds`      |
-| n    | \<leader\>kp | Print resources        | `:KustomizePrintResources` |
-| n    | \<leader\>kl | List resources         | `:KustomizeListResources`  |
-| n    | \<leader\>kv | Validate file          | `:KustomizeValidate`       |
-| n    | \<leader\>kd | Check API deprecations | `:KustomizeDeprecations`   |
-| n    |              | Run custom commands    | `:KustomizeRun <command>`  |
+Default mappings are buffer-local and only set in `yaml` buffers.
 
-You can define your own keybindings after setting `opts.enable_key_mappings = false`:
+| Mode | Mapping      | Action                 | Command                    | `<Plug>` mapping                  |
+| ---- | ------------ | ---------------------- | -------------------------- | --------------------------------- |
+| n    | \<leader\>kb | Kustomize build        | `:KustomizeBuild`          | `<Plug>(KustomizeBuild)`          |
+| n    | \<leader\>kk | List kinds             | `:KustomizeListKinds`      | `<Plug>(KustomizeListKinds)`      |
+| n    | \<leader\>kp | Print resources        | `:KustomizePrintResources` | `<Plug>(KustomizePrintResources)` |
+| n    | \<leader\>kl | List resources         | `:KustomizeListResources`  | `<Plug>(KustomizeListResources)`  |
+| n    | \<leader\>kv | Validate file          | `:KustomizeValidate`       | `<Plug>(KustomizeValidate)`       |
+| n    | \<leader\>kd | Check API deprecations | `:KustomizeDeprecations`   | `<Plug>(KustomizeDeprecations)`   |
+| n    |              | Run custom commands    | `:KustomizeRun <command>`  |                                   |
+
+Map a `<Plug>` mapping to define your own keybinding. The corresponding default mapping is then not set:
 
 ```lua
-  use({
-    "allaman/kustomize.nvim",
-    ---@type KustomizeConfig
-    opts = { enable_key_mappings = false },
-    config = function(opts)
-      require('kustomize').setup({opts})
-      -- adjust to your needs if not using the default key mappings
-      vim.api.nvim_set_keymap("n", "<leader>kb", "<cmd>KustomizeBuild<cr>", { desc = "Build Kustomize" })
-      vim.api.nvim_set_keymap("n", "<leader>kk", "<cmd>KustomizeListKinds<cr>", { desc = "List Kubernetes Kinds" })
-      -- ...
-    end,
-  })
+vim.keymap.set("n", "<leader>B", "<Plug>(KustomizeBuild)", { desc = "Kustomize build" })
 ```
+
+To disable all default mappings, set `opts.enable_key_mappings = false`.
 
 ## Default configuration
 
