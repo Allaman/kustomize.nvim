@@ -5,7 +5,13 @@ local t = ls.text_node
 local i = ls.insert_node
 local fmta = require("luasnip.extras.fmt").fmta
 
+local loaded = false
+
 M.load_snippets = function()
+  if loaded then
+    return
+  end
+  loaded = true
   ls.add_snippets("yaml", {
     s("foo", {
       t("foobar"),

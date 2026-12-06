@@ -84,3 +84,24 @@ end, {
   desc = "Run deprecations command",
   nargs = 0,
 })
+
+for _, command in ipairs({
+  "KustomizeBuild",
+  "KustomizeListKinds",
+  "KustomizeListResources",
+  "KustomizePrintResources",
+  "KustomizeValidate",
+  "KustomizeDeprecations",
+}) do
+  vim.keymap.set("n", "<Plug>(" .. command .. ")", "<cmd>" .. command .. "<cr>", { desc = command })
+end
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("kustomize", {}),
+  pattern = "qf",
+  callback = function()
+    if require("kustomize.config").options.kinds.auto_close then
+      require("kustomize.utils").set_loclist_close_mapping()
+    end
+  end,
+})
