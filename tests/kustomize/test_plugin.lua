@@ -3,9 +3,12 @@ local eq = MiniTest.expect.equality
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 local child = MiniTest.new_child_neovim()
 
-local function start()
+local function start(pre)
   child.restart({ "-u", "NONE", "--noplugin" })
   child.lua("vim.opt.runtimepath:append(...)", { root })
+  if pre then
+    child.lua(pre)
+  end
   child.cmd("runtime plugin/kustomize.lua")
 end
 
@@ -36,5 +39,10 @@ describe("plugin", function()
     eq(child.fn.exists(":KustomizeBuild"), 2)
     eq(child.fn.exists(":KustomizeListKinds"), 2)
     eq(child.fn.exists(":KustomizeRun"), 2)
+  end)
+
+  it("can be disabled with vim.g.loaded_kustomize", function()
+    start("vim.g.loaded_kustomize = true")
+    eq(child.fn.exists(":KustomizeBuild"), 0)
   end)
 end)
