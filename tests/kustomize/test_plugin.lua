@@ -1,0 +1,40 @@
+local eq = MiniTest.expect.equality
+
+local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
+local child = MiniTest.new_child_neovim()
+
+local function start()
+  child.restart({ "-u", "NONE", "--noplugin" })
+  child.lua("vim.opt.runtimepath:append(...)", { root })
+  child.cmd("runtime plugin/kustomize.lua")
+end
+
+local function loaded_kustomize_modules()
+  return child.lua([[
+    local mods = {}
+    for name, _ in pairs(package.loaded) do
+      if name:match("^kustomize") then
+        table.insert(mods, name)
+      end
+    end
+    return mods
+  ]])
+end
+
+describe("plugin", function()
+  after_each(function()
+    child.stop()
+  end)
+
+  it("does not require any module at startup", function()
+    start()
+    eq(loaded_kustomize_modules(), {})
+  end)
+
+  it("defines user commands at startup", function()
+    start()
+    eq(child.fn.exists(":KustomizeBuild"), 2)
+    eq(child.fn.exists(":KustomizeListKinds"), 2)
+    eq(child.fn.exists(":KustomizeRun"), 2)
+  end)
+end)

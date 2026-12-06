@@ -1,9 +1,7 @@
 KUSTOMIZE_INITIAL_CONFIG = nil -- to store the initial config
 local M = {}
 
-local utils = require("kustomize.utils")
 local config = require("kustomize.config")
-local run = require("kustomize.run")
 
 M.set_default_mappings = function()
   vim.keymap.set("n", "<leader>kb", "<cmd>KustomizeBuild<cr>", { desc = "Kustomize build" })
@@ -16,12 +14,12 @@ M.set_default_mappings = function()
 
   vim.keymap.set("n", "<leader>kv", function()
     local validate = config.options.run.validate
-    run.run_checked(validate.cmd, validate.args, validate.timeout or 5000)
+    require("kustomize.run").run_checked(validate.cmd, validate.args, validate.timeout or 5000)
   end, { desc = "Validate manifests" })
 
   vim.keymap.set("n", "<leader>kd", function()
     local deprecate = config.options.run.deprecations
-    run.run_checked(deprecate.cmd, deprecate.args, deprecate.timeout or 5000)
+    require("kustomize.run").run_checked(deprecate.cmd, deprecate.args, deprecate.timeout or 5000)
   end, { desc = "Check for deprecations" })
 end
 
@@ -37,6 +35,8 @@ M.setup = function(opts)
   if config.options.enable_key_mappings then
     M.set_default_mappings()
   end
+
+  local utils = require("kustomize.utils")
 
   if config.options.kinds.auto_close then
     utils.auto_close_loclist()
