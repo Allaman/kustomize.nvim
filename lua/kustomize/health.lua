@@ -62,8 +62,8 @@ M.check = function()
 
   vim.health.start("System configuration")
 
-  if not utils.is_neovim_version_satisfied(9) then
-    _warn("This config probably won't work very well with Neovim < 0.9")
+  if not utils.is_neovim_version_satisfied(11) then
+    _warn("This config probably won't work very well with Neovim < 0.11")
   else
     _ok("This config will work with your Neovim version")
   end
