@@ -1,7 +1,5 @@
-local config = require("kustomize.config")
-local utils = require("kustomize.utils")
-
 local function run_complete(argLead)
+  local config = require("kustomize.config")
   local choices = {}
   for key, _ in pairs(config.options.run) do
     table.insert(choices, key)
@@ -16,6 +14,7 @@ local function run_complete(argLead)
 end
 
 vim.api.nvim_create_user_command("KustomizeRun", function(opts)
+  local config = require("kustomize.config")
   local run = require("kustomize.run")
   local choice = opts.fargs[1]
   local cmd = config.options.run[choice].cmd
@@ -29,6 +28,8 @@ end, {
 })
 
 vim.api.nvim_create_user_command("KustomizeListKinds", function(opts)
+  local config = require("kustomize.config")
+  local utils = require("kustomize.utils")
   if opts.args ~= "" then
     config.options.kinds = utils.parse_and_merge_config(opts.args, config.options.kinds)
   end
@@ -40,6 +41,8 @@ end, {
 })
 
 vim.api.nvim_create_user_command("KustomizeBuild", function(opts)
+  local config = require("kustomize.config")
+  local utils = require("kustomize.utils")
   if opts.args ~= "" then
     config.options.build = utils.parse_and_merge_config(opts.args, config.options.build)
   end
@@ -65,6 +68,7 @@ end, {
 })
 
 vim.api.nvim_create_user_command("KustomizeValidate", function()
+  local config = require("kustomize.config")
   local cmd = config.options.run["validate"].cmd
   local args = config.options.run["validate"].args
   require("kustomize.run").run_checked(cmd, args)
@@ -74,6 +78,7 @@ end, {
 })
 
 vim.api.nvim_create_user_command("KustomizeDeprecations", function()
+  local config = require("kustomize.config")
   local cmd = config.options.run["deprecations"].cmd
   local args = config.options.run["deprecations"].args
   require("kustomize.run").run_checked(cmd, args)
