@@ -1,3 +1,8 @@
+if vim.g.loaded_kustomize then
+  return
+end
+vim.g.loaded_kustomize = true
+
 local function run_complete(argLead)
   local config = require("kustomize.config")
   local choices = {}
