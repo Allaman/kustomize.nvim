@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.2.0](https://github.com/Allaman/kustomize.nvim/compare/v6.1.3...v6.2.0) (2026-12-06)
+
+
+### Features
+
+* Add &lt;Plug&gt; mappings and set default mappings buffer-local in yaml buffers ([ba1ccf4](https://github.com/Allaman/kustomize.nvim/commit/ba1ccf41a95443d1d783b6de611b50b3cac165e4))
+* Allow disabling the plugin via vim.g.loaded_kustomize ([732d8f2](https://github.com/Allaman/kustomize.nvim/commit/732d8f281cf52f519afab3ec58cdd2bc3ea58d83))
+* Validate configuration in setup() and report unknown options in checkhealth ([d701ae9](https://github.com/Allaman/kustomize.nvim/commit/d701ae9d9004bfe34f6c0808ed3930af942df5e5))
+
+
+### Bug Fixes
+
+* Check for Neovim &gt;= 0.11 in health check ([10ebac1](https://github.com/Allaman/kustomize.nvim/commit/10ebac1a8c638de370b59e68e4f869ab01267ebb))
+* Pass configured timeout in validate and deprecations commands ([dd0a789](https://github.com/Allaman/kustomize.nvim/commit/dd0a789f6663d634a5ebef22a4d155a69be4ed35))
+* Support command arguments without calling setup() ([a16c1ac](https://github.com/Allaman/kustomize.nvim/commit/a16c1ac20929016d81faf8a6860b919deea7e2b0))
+
+
+### Performance Improvements
+
+* Defer module requires until a command or mapping is used ([03b931a](https://github.com/Allaman/kustomize.nvim/commit/03b931a105134f8a85793481e761c9bf6790c205))
+
 ## [6.1.3](https://github.com/Allaman/kustomize.nvim/compare/v6.1.2...v6.1.3) (2026-04-13)
 
 
