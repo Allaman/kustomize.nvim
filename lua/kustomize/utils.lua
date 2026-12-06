@@ -262,23 +262,6 @@ function M.parse_and_merge_config(args_str, build_config)
   return modified_config
 end
 
----reload_config reloads the initial config of the plugin
----which the user expects. This reverts any changes to the
----config by calling commands/Lua APIs with arguments
-M.reload_config = function()
-  local config = require("kustomize.config")
-
-  if KUSTOMIZE_INITIAL_CONFIG then
-    -- in place modification instead of
-    -- config = vim.deepcopy(KUSTOMIZE_INITIAL_CONFIG)
-    for k, v in pairs(KUSTOMIZE_INITIAL_CONFIG) do
-      config[k] = vim.deepcopy(v)
-    end
-  else
-    M.error("Initial configuration is not available.")
-  end
-end
-
 M.auto_close_loclist = function()
   vim.api.nvim_create_autocmd("FileType", {
     pattern = "qf",

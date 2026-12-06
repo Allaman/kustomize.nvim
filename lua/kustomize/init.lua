@@ -1,4 +1,3 @@
-KUSTOMIZE_INITIAL_CONFIG = nil -- to store the initial config
 local M = {}
 
 local config = require("kustomize.config")
@@ -27,10 +26,6 @@ end
 M.setup = function(opts)
   -- merge user options with default options
   config.options = vim.tbl_deep_extend("force", config.options, opts or {})
-
-  if not KUSTOMIZE_INITIAL_CONFIG then
-    KUSTOMIZE_INITIAL_CONFIG = vim.deepcopy(config, true) -- Store the initial options on the first setup call
-  end
 
   if config.options.enable_key_mappings then
     M.set_default_mappings()
