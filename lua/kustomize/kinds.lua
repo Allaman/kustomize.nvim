@@ -122,7 +122,7 @@ local set_list = function(items, enable_telescope_key_mapping)
   -- vim.cmd.lopen({ args = { '"5"' } }) not working
   vim.cmd("lopen 20")
   if utils.is_module_available("telescope") and enable_telescope_key_mapping then
-    vim.api.nvim_set_keymap("n", "<leader>kt", "<cmd>Telescope loclist<cr>", { desc = "Telescope loclist" })
+    vim.keymap.set("n", "<leader>kt", "<cmd>Telescope loclist<cr>", { buffer = true, desc = "Telescope loclist" })
   end
 end
 

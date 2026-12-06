@@ -262,24 +262,12 @@ function M.parse_and_merge_config(args_str, build_config)
   return modified_config
 end
 
-M.auto_close_loclist = function()
-  vim.api.nvim_create_autocmd("FileType", {
-    pattern = "qf",
-    callback = function()
-      -- Check if this is a location list (not a quickfix list)
-      local is_loclist = vim.fn.getwininfo(vim.fn.win_getid())[1].loclist == 1
-
-      if is_loclist then
-        -- Get the location list title
-        local loc_title = vim.fn.getloclist(0, { title = 0 }).title
-
-        -- Check if the title contains your plugin's name or identifier
-        if loc_title:match("Kustomize") then
-          vim.api.nvim_buf_set_keymap(0, "n", "<CR>", "<CR>:lclose<CR>", { noremap = true, silent = true })
-        end
-      end
-    end,
-  })
+---map <CR> to jump and close the location list if the current window is the Kustomize loclist
+M.set_loclist_close_mapping = function()
+  local is_loclist = vim.fn.getwininfo(vim.fn.win_getid())[1].loclist == 1
+  if is_loclist and vim.fn.getloclist(0, { title = 0 }).title:match("Kustomize") then
+    vim.keymap.set("n", "<CR>", "<CR>:lclose<CR>", { buffer = true, silent = true })
+  end
 end
 
 return M
