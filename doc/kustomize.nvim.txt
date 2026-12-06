@@ -1,5 +1,5 @@
 *kustomize.nvim.txt*
-                             For Neovim >= 0.11.0    Last change: 2026 June 19
+                         For Neovim >= 0.11.0    Last change: 2026 December 06
 
 ==============================================================================
 Table of Contents                           *kustomize.nvim-table-of-contents*
@@ -19,9 +19,9 @@ the |kustomize.nvim-use-cases| to check out what this plugin can do!
 REQUIREMENTS                                     *kustomize.nvim-requirements*
 
 - Neovim >= 0.11
-- Kustomize <https://kustomize.io/> in your PATH to |kustomize.nvim-build-manifests|
-- kubeconform <https://github.com/yannh/kubeconform> in your PATH to |kustomize.nvim-validate-manifests|
-- kubent <https://github.com/doitintl/kube-no-trouble> in your PATH to |kustomize.nvim-check-for-deprecations|
+- Kustomize <https://kustomize.io/> in your PATH to build manifests
+- kubeconform <https://github.com/yannh/kubeconform> in your PATH to validate manifests
+- kubent <https://github.com/doitintl/kube-no-trouble> in your PATH to check for deprecations
 - nvim-treesitter <https://github.com/nvim-treesitter/nvim-treesitter> and `yaml` parser
 - (optionally) neo-tree <https://github.com/nvim-neo-tree/neo-tree.nvim> for directory listings in "List Resources"
 - (optionally) fyler.nvim <https://github.com/A7Lavinraj/fyler.nvim> for directory listings in "List Resources"
@@ -37,57 +37,58 @@ With Lazy.nvim <https://github.com/folke/lazy.nvim>:
       "allaman/kustomize.nvim",
       dependencies = {
         -- (optional for better directory handling in "List resources")
-        "nvim-neo-tree/neo-tree.nvim"
+        "nvim-neo-tree/neo-tree.nvim",
         -- (optional for better directory handling in "List resources")
-        "A7Lavinraj/fyler.nvim"
+        "A7Lavinraj/fyler.nvim",
         -- (optional for snippets)
         "L3MON4D3/LuaSnip"
-      }
-      ft = "yaml",
+      },
       ---@type KustomizeConfig
       opts = {}
     }
 <
 
-Run `:checkhealth kustomize` for a health check.
+The plugin loads itself lazily, so there is no need to configure lazy loading
+(e.g. `ft = "yaml"`) in your plugin manager. Calling `setup()` is optional and
+only required to change the default configuration.
+
+Set `vim.g.loaded_kustomize = true` before the plugin is loaded to disable it.
+
+Run `:checkhealth kustomize` for a health check. It also reports unknown
+options in your configuration.
 
 
 DEFAULT MAPPINGS                             *kustomize.nvim-default-mappings*
 
-  --------------------------------------------------------------------------
-  Mode   Mapping       Action                   Command
-  ------ ------------- ------------------------ ----------------------------
-  n      <leader>kb    Kustomize build          :KustomizeBuild
+Default mappings are buffer-local and only set in `yaml` buffers.
 
-  n      <leader>kk    List kinds               :KustomizeListKinds
+  -------------------------------------------------------------------------------------------------
+  Mode   Mapping      Action           Command                    <Plug> mapping
+  ------ ------------ ---------------- -------------------------- ---------------------------------
+  n      <leader>kb   Kustomize build  :KustomizeBuild            <Plug>(KustomizeBuild)
 
-  n      <leader>kp    Print resources          :KustomizePrintResources
+  n      <leader>kk   List kinds       :KustomizeListKinds        <Plug>(KustomizeListKinds)
 
-  n      <leader>kl    List resources           :KustomizeListResources
+  n      <leader>kp   Print resources  :KustomizePrintResources   <Plug>(KustomizePrintResources)
 
-  n      <leader>kv    Validate file            :KustomizeValidate
+  n      <leader>kl   List resources   :KustomizeListResources    <Plug>(KustomizeListResources)
 
-  n      <leader>kd    Check API deprecations   :KustomizeDeprecations
+  n      <leader>kv   Validate file    :KustomizeValidate         <Plug>(KustomizeValidate)
 
-  n                    Run custom commands      :KustomizeRun <command>
-  --------------------------------------------------------------------------
-You can define your own keybindings after setting `opts.enable_key_mappings =
-false`:
+  n      <leader>kd   Check API        :KustomizeDeprecations     <Plug>(KustomizeDeprecations)
+                      deprecations
+
+  n                   Run custom       :KustomizeRun <command>
+                      commands
+  -------------------------------------------------------------------------------------------------
+Map a `<Plug>` mapping to define your own keybinding. The corresponding default
+mapping is then not set:
 
 >lua
-      use({
-        "allaman/kustomize.nvim",
-        ---@type KustomizeConfig
-        opts = { enable_key_mappings = false },
-        config = function(opts)
-          require('kustomize').setup({opts})
-          -- adjust to your needs if not using the default key mappings
-          vim.api.nvim_set_keymap("n", "<leader>kb", "<cmd>KustomizeBuild<cr>", { desc = "Build Kustomize" })
-          vim.api.nvim_set_keymap("n", "<leader>kk", "<cmd>KustomizeListKinds<cr>", { desc = "List Kubernetes Kinds" })
-          -- ...
-        end,
-      })
+    vim.keymap.set("n", "<leader>B", "<Plug>(KustomizeBuild)", { desc = "Kustomize build" })
 <
+
+To disable all default mappings, set `opts.enable_key_mappings = false`.
 
 
 DEFAULT CONFIGURATION                   *kustomize.nvim-default-configuration*
@@ -201,9 +202,9 @@ good hint is to check the `kind:` key of the generated YAML manifests. This
 command will parse all `kind:` keys in the current buffer with the help of
 tree-sitter and prints their values to a loclist allowing you to easily jump
 around all resources. You could use it on any YAML file with multiple
-resources, for instance generated by |kustomize.nvim-build-manifests|. Only
-Resources with `metadata.name` are recognized, e.g. `Kustomization` resources
-are not detected.
+resources, for instance generated by Build manifests. Only Resources with
+`metadata.name` are recognized, e.g. `Kustomization` resources are not
+detected.
 
 The output consists of `<buffer-name> |<line-nr>| <kind> <name> <namespace>`.
 Cluster-wide resources omit the namespace value. You can hide the buffer name
@@ -270,7 +271,7 @@ Showcasekubeconform <https://github.com/yannh/kubeconform> is a Kubernetes manif
 validator that can detect a misconfiguration before you apply your manifests to
 your cluster. This command runs `kubeconform --strict --ignore-missing-schemas`
 on the current buffer. The buffer’s content may be a file on disk or content
-not (yet) saved, e.g. the output of |kustomize.nvim-build-manifests|.
+not (yet) saved, e.g. the output of Build manifests.
 
 You can overwrite the default args like so
 
@@ -289,7 +290,7 @@ Showcasekubent <https://github.com/doitintl/kube-no-trouble> is a tool to search
 deprecated Kubernetes APIs. This plugin utilizes the plugin to check the
 manifests in the current buffer for deprecated Kubernetes APIs. The buffer’s
 content may be a file on disk or content not (yet) saved, e.g. the output of
-|kustomize.nvim-build-manifests|.
+Build manifests.
 
 You can overwrite the default args like so
 
