@@ -22,10 +22,44 @@ local programs = {
   },
 }
 
+---collect option paths that do not exist in the defaults; user-defined `run` commands are allowed
+---@param options table
+---@param defaults table
+---@param prefix string
+---@param found string[]
+---@return string[]
+local function unknown_options(options, defaults, prefix, found)
+  for key, value in pairs(options) do
+    local path = prefix .. key
+    local default = defaults[key]
+    if default == nil then
+      table.insert(found, path)
+    elseif path ~= "run" and type(value) == "table" and type(default) == "table" and not vim.islist(default) then
+      unknown_options(value, default, path .. ".", found)
+    end
+  end
+  return found
+end
+
 local exec_not_found_template = "'%s' executable not found - %s"
 local exec_found_template = "'%s' executable found"
 
 M.check = function()
+  vim.health.start("Configuration")
+  local config = require("kustomize.config")
+  local ok, err = pcall(config.validate, config.options)
+  if ok then
+    _ok("Option types are valid")
+  else
+    _error(tostring(err))
+  end
+  local unknown = unknown_options(config.options, config.defaults, "", {})
+  if #unknown > 0 then
+    _warn("Unknown options (typo?): " .. table.concat(unknown, ", "))
+  else
+    _ok("No unknown options")
+  end
+
   vim.health.start("System configuration")
 
   if not utils.is_neovim_version_satisfied(9) then

@@ -99,4 +99,27 @@ M.options = {
   },
 }
 
+M.defaults = vim.deepcopy(M.options)
+
+---raise an error if an option has the wrong type
+---@param options KustomizeConfig
+M.validate = function(options)
+  vim.validate("enable_key_mappings", options.enable_key_mappings, "boolean")
+  vim.validate("enable_lua_snip", options.enable_lua_snip, "boolean")
+  vim.validate("build", options.build, "table")
+  vim.validate("build.ui", options.build.ui, "table")
+  vim.validate("build.additional_args", options.build.additional_args, "table")
+  vim.validate("kinds", options.kinds, "table")
+  vim.validate("kinds.auto_close", options.kinds.auto_close, "boolean")
+  vim.validate("kinds.show_filepath", options.kinds.show_filepath, "boolean")
+  vim.validate("kinds.show_line", options.kinds.show_line, "boolean")
+  vim.validate("kinds.exclude_pattern", options.kinds.exclude_pattern, "table")
+  vim.validate("run", options.run, "table")
+  for name, command in pairs(options.run) do
+    vim.validate("run." .. name .. ".cmd", command.cmd, "string")
+    vim.validate("run." .. name .. ".args", command.args, "table")
+    vim.validate("run." .. name .. ".timeout", command.timeout, "number", true)
+  end
+end
+
 return M
