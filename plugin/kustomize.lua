@@ -69,9 +69,8 @@ end, {
 
 vim.api.nvim_create_user_command("KustomizeValidate", function()
   local config = require("kustomize.config")
-  local cmd = config.options.run["validate"].cmd
-  local args = config.options.run["validate"].args
-  require("kustomize.run").run_checked(cmd, args)
+  local command = config.options.run["validate"]
+  require("kustomize.run").run_checked(command.cmd, command.args, command.timeout or 5000)
 end, {
   desc = "Run validate command",
   nargs = 0,
@@ -79,9 +78,8 @@ end, {
 
 vim.api.nvim_create_user_command("KustomizeDeprecations", function()
   local config = require("kustomize.config")
-  local cmd = config.options.run["deprecations"].cmd
-  local args = config.options.run["deprecations"].args
-  require("kustomize.run").run_checked(cmd, args)
+  local command = config.options.run["deprecations"]
+  require("kustomize.run").run_checked(command.cmd, command.args, command.timeout or 5000)
 end, {
   desc = "Run deprecations command",
   nargs = 0,
