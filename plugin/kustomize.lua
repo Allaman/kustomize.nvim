@@ -35,11 +35,10 @@ end, {
 vim.api.nvim_create_user_command("KustomizeListKinds", function(opts)
   local config = require("kustomize.config")
   local utils = require("kustomize.utils")
-  if opts.args ~= "" then
-    config.options.kinds = utils.parse_and_merge_config(opts.args, config.options.kinds)
-  end
-  require("kustomize.kinds").list(config)
-  utils.reload_config()
+  local options = vim.tbl_extend("force", config.options, {
+    kinds = utils.parse_and_merge_config(opts.args, config.options.kinds),
+  })
+  require("kustomize.kinds").list({ options = options })
 end, {
   desc = "List 'kinds' of resources",
   nargs = "*",
@@ -48,11 +47,7 @@ end, {
 vim.api.nvim_create_user_command("KustomizeBuild", function(opts)
   local config = require("kustomize.config")
   local utils = require("kustomize.utils")
-  if opts.args ~= "" then
-    config.options.build = utils.parse_and_merge_config(opts.args, config.options.build)
-  end
-  require("kustomize.build").build(config.options.build)
-  utils.reload_config()
+  require("kustomize.build").build(utils.parse_and_merge_config(opts.args, config.options.build))
 end, {
   desc = "Build kustomization.yaml file",
   nargs = "*",

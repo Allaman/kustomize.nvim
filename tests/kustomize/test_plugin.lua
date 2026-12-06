@@ -45,4 +45,20 @@ describe("plugin", function()
     start("vim.g.loaded_kustomize = true")
     eq(child.fn.exists(":KustomizeBuild"), 0)
   end)
+
+  it("accepts command arguments without setup() and keeps the config unchanged", function()
+    start()
+    child.lua([[
+      _G.errors = {}
+      vim.notify = function(msg, level)
+        if level == vim.log.levels.ERROR then
+          table.insert(_G.errors, msg)
+        end
+      end
+    ]])
+    child.cmd("edit " .. root .. "/tests/kustomize/test_data/build/pass/kustomization.yaml")
+    child.cmd("KustomizeBuild additional_args=--load-restrictor=LoadRestrictionsRootOnly")
+    eq(child.lua_get("_G.errors"), {})
+    eq(child.lua_get([[require("kustomize.config").options.build.additional_args]]), {})
+  end)
 end)
