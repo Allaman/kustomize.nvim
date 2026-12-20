@@ -1,7 +1,8 @@
 local utils = require("kustomize.utils")
 local M = {}
 
----comment
+---run cmd with args against the current buffer's file
+---@async
 ---@param cmd string
 ---@param args table
 ---@param timeout number
@@ -27,16 +28,13 @@ M.run = function(cmd, args, timeout)
     utils.create_file_from_current_buffer_content(tmpFile)
   end
 
-  table.insert(args, file_to_validate)
+  -- copy args so concurrent runs do not share the appended file name
+  local sys_args = vim.list_extend(vim.list_extend({}, args), { file_to_validate })
 
-  utils.info("Running: " .. cmd .. " " .. vim.inspect(args) .. "timeout: " .. timeout)
-  local sys_cmd = vim.list_extend({ cmd }, args)
-  local result = vim.system(sys_cmd, { text = true }):wait(timeout)
+  utils.info("Running: " .. cmd .. " " .. vim.inspect(sys_args) .. "timeout: " .. timeout)
+  local result = utils.system(vim.list_extend({ cmd }, sys_args), { text = true, timeout = timeout })
   local err = vim.split(result.stderr or "", "\n", { trimempty = true })
   local out = vim.split(result.stdout or "", "\n", { trimempty = true })
-
-  -- Removes `file_to_validate` so that a second call does not include the first file_to_validate
-  table.remove(args)
 
   if not is_file then
     utils.delete_file(tmpFile)
@@ -46,17 +44,21 @@ M.run = function(cmd, args, timeout)
 end
 
 M.run_checked = function(cmd, args, timeout)
-  local err, out = M.run(cmd, args, timeout)
+  vim.async
+    .run(function()
+      local err, out = M.run(cmd, args, timeout)
 
-  if next(err) ~= nil then
-    local err_msg = table.concat(err, "\n")
-    utils.error("Failed " .. cmd .. " with:\n" .. err_msg)
-  elseif next(out) ~= nil then
-    local out_msg = table.concat(out, "\n")
-    utils.warn("Output from " .. cmd .. ":\n" .. out_msg)
-  elseif next(out) == nil then
-    utils.info("No output captured from " .. cmd)
-  end
+      if next(err) ~= nil then
+        local err_msg = table.concat(err, "\n")
+        utils.error("Failed " .. cmd .. " with:\n" .. err_msg)
+      elseif next(out) ~= nil then
+        local out_msg = table.concat(out, "\n")
+        utils.warn("Output from " .. cmd .. ":\n" .. out_msg)
+      elseif next(out) == nil then
+        utils.info("No output captured from " .. cmd)
+      end
+    end)
+    :raise_on_error()
 end
 
 return M

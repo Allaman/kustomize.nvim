@@ -3,13 +3,14 @@ local ui = require("kustomize.ui")
 local M = {}
 
 ---run 'kustomize build' in the provided directory
+---@async
 ---@param dirName string
 ---@param additional_args table
 ---@return table
 ---@return table
 local function kustomize_build(dirName, additional_args)
   local cmd = vim.list_extend({ "kustomize", "build", "." }, additional_args)
-  local result = vim.system(cmd, { cwd = dirName, text = true }):wait()
+  local result = utils.system(cmd, { cwd = dirName, text = true })
   local err = vim.split(result.stderr or "", "\n", { trimempty = true })
   local out = vim.split(result.stdout or "", "\n", { trimempty = true })
   return err, out
@@ -27,18 +28,22 @@ M.build = function(config)
     return
   end
   local additional_args = config.additional_args or {}
-  local err, manifest = kustomize_build(dirName, additional_args)
-  -- https://stackoverflow.com/questions/1252539/most-efficient-way-to-determine-if-a-lua-table-is-empty-contains-no-entries
-  if next(err) ~= nil then
-    local err_msg = table.concat(err, "\n")
-    if err_msg:match("^# Warning") then
-      utils.warn(err_msg)
-    else
-      utils.error("Failed with error " .. err_msg)
-      return
-    end
-  end
-  ui.display_output(manifest, config.ui)
+  vim.async
+    .run(function()
+      local err, manifest = kustomize_build(dirName, additional_args)
+      -- https://stackoverflow.com/questions/1252539/most-efficient-way-to-determine-if-a-lua-table-is-empty-contains-no-entries
+      if next(err) ~= nil then
+        local err_msg = table.concat(err, "\n")
+        if err_msg:match("^# Warning") then
+          utils.warn(err_msg)
+        else
+          utils.error("Failed with error " .. err_msg)
+          return
+        end
+      end
+      ui.display_output(manifest, config.ui)
+    end)
+    :raise_on_error()
 end
 
 if _TEST then

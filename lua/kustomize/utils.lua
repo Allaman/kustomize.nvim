@@ -118,6 +118,18 @@ M.is_module_available = function(module)
   return true
 end
 
+---run a command without blocking; must be called inside a vim.async task
+---@async
+---@param cmd string[]
+---@param opts vim.SystemOpts
+---@return vim.SystemCompleted
+M.system = function(cmd, opts)
+  local result = vim.async.await(3, vim.system, cmd, opts)
+  -- vim.system calls back in a fast event; return to the main loop before touching the UI
+  vim.async.await(vim.schedule)
+  return result
+end
+
 ---create_temp_file creates a temporary file name
 ---@param extension string|nil
 ---@return string

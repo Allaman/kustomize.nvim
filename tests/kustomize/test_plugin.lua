@@ -58,16 +58,24 @@ describe("plugin", function()
     ]])
     child.cmd("edit " .. root .. "/tests/kustomize/test_data/build/pass/kustomization.yaml")
     child.cmd("KustomizeBuild additional_args=--load-restrictor=LoadRestrictionsRootOnly")
+    child.lua("vim.wait(10000, function() return #vim.api.nvim_list_wins() > 1 or #_G.errors > 0 end)")
     eq(child.lua_get("_G.errors"), {})
+    eq(#child.api.nvim_list_wins(), 2)
     eq(child.lua_get([[require("kustomize.config").options.build.additional_args]]), {})
   end)
 
   it("runs KustomizeValidate with the configured timeout", function()
     start()
+    child.lua([[
+      _G.messages = {}
+      vim.notify = function(msg)
+        table.insert(_G.messages, msg)
+      end
+    ]])
     child.cmd("edit " .. root .. "/tests/kustomize/test_data/validate/pass.yaml")
-    MiniTest.expect.no_error(function()
-      child.cmd("KustomizeValidate")
-    end)
+    child.cmd("KustomizeValidate")
+    child.lua("vim.wait(30000, function() return #_G.messages > 1 end)")
+    eq(child.lua_get("_G.messages[2]"), "No output captured from kubeconform")
   end)
 
   it("defines <Plug> mappings at startup", function()
