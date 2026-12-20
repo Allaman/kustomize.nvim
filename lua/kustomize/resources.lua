@@ -121,8 +121,7 @@ M.set_list = function(items)
         elseif has_fyler then
           vim.cmd("Fyler kind=split_right_most dir=" .. vim.fn.fnameescape(selected))
         else
-          utils.info("Neo-tree not found, falling back to built-in explorer")
-          vim.cmd("Explore " .. vim.fn.fnameescape(selected))
+          vim.cmd("edit " .. vim.fn.fnameescape(selected))
         end
       else
         -- For files, open the file
