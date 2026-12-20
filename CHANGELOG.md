@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.0.0](https://github.com/Allaman/kustomize.nvim/compare/v6.2.0...v7.0.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* require Neovim >= 0.13
+
+### Features
+
+* require Neovim &gt;= 0.13 ([f31cbff](https://github.com/Allaman/kustomize.nvim/commit/f31cbff014a8a2b40a4d9f7636cd701774def6f5))
+* run external commands asynchronously with vim.async ([bbf51e9](https://github.com/Allaman/kustomize.nvim/commit/bbf51e9a0a5f289997794fa4aaca95de515b1a33))
+* use :edit for directories instead of :Explore ([37d78a6](https://github.com/Allaman/kustomize.nvim/commit/37d78a61a1aac628283585c43459b29e7aa8e6ed))
+
 ## [6.2.0](https://github.com/Allaman/kustomize.nvim/compare/v6.1.3...v6.2.0) (2026-12-06)
 
 
