@@ -11,7 +11,7 @@ if config.options.enable_key_mappings then
   }) do
     local lhs, plug, desc = unpack(mapping)
     if vim.fn.hasmapto(plug, "n") == 0 then
-      vim.keymap.set("n", lhs, plug, { buffer = true, desc = desc })
+      vim.keymap.set("n", lhs, plug, { buf = 0, desc = desc })
     end
   end
 end

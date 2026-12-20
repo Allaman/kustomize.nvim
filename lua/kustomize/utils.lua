@@ -61,7 +61,7 @@ end
 M.delete_output_keybinding = function(win, buf)
   vim.keymap.set("n", "q", function()
     M.delete_output(win, buf)
-  end, { buffer = buf })
+  end, { buf = buf })
 end
 
 ---create a vsplit buffer in the current window
@@ -258,7 +258,7 @@ end
 M.set_loclist_close_mapping = function()
   local is_loclist = vim.fn.getwininfo(vim.fn.win_getid())[1].loclist == 1
   if is_loclist and vim.fn.getloclist(0, { title = 0 }).title:match("Kustomize") then
-    vim.keymap.set("n", "<CR>", "<CR>:lclose<CR>", { buffer = true, silent = true })
+    vim.keymap.set("n", "<CR>", "<CR>:lclose<CR>", { buf = 0, silent = true })
   end
 end
 
